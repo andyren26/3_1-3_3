@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>網路技術（3-1～3-3）互動測驗</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+/* ================== 老師設定 ================== */
+const GAS_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';   // 貼上 Apps Script 網頁應用程式網址
+const TEACHER_PIN = '0000';                           // 老師重設密碼
+const QUIZ_TITLE = '網路技術（3-1～3-3）互動測驗';
+const QUIZ_RANGE = '範圍：3-1 網路技術的概念、3-1-1 網路硬體設備、3-1-2 網路軟體、3-2 網際網路通訊協定、3-2-2 無線通訊';
+const STORE_KEY = 'quiz_資訊_網路技術_3-1to3-3_v1';
+const CLASSES = ['930','931','932','936'];            // 可作答的班級
+/* ============================================= */
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:#eef3f9;color:#1f2d3d;font-size:18px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:20px 14px 60px}
+header{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:18px;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+header h1{margin:0 0 4px;font-size:1.5em}
+header p{margin:0;opacity:.92;font-size:.85em}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:16px}
+.hidden{display:none!important}
+label.f{display:block;font-weight:bold;margin:14px 0 6px}
+input.t,select.t{width:100%;padding:10px 12px;font-size:1em;border:2px solid #cbd5e1;border-radius:10px;outline:none}
+input.t:focus,select.t:focus{border-color:#2563eb}
+.err{color:#dc2626;font-size:.85em;min-height:1.3em;margin-top:3px}
+.hint{color:#64748b;font-size:.82em}
+button{font-family:inherit;font-size:1em;cursor:pointer;border:none;border-radius:10px;padding:10px 20px}
+.btn{background:#2563eb;color:#fff}
+.btn:hover{background:#1d4ed8}
+.btn:disabled{background:#94a3b8;cursor:not-allowed}
+.btn2{background:#e2e8f0;color:#1f2d3d}
+.btn2:hover{background:#cbd5e1}
+.btnG{background:#16a34a;color:#fff}
+.btnG:hover{background:#15803d}
+.btnR{background:#dc2626;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dot{width:36px;height:36px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:.85em;cursor:pointer;padding:0}
+.dot.ans{background:#bfdbfe;border-color:#60a5fa}
+.dot.cur{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.3);font-weight:bold}
+.qno{display:inline-block;background:#2563eb;color:#fff;border-radius:8px;padding:2px 12px;font-weight:bold;margin-right:8px}
+.qtype{display:inline-block;background:#f1f5f9;color:#475569;border-radius:8px;padding:2px 10px;font-size:.8em}
+.qtext{margin:14px 0 16px;font-size:1.05em}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;margin-bottom:10px;padding:12px 14px;color:#1f2d3d}
+.opt:hover{border-color:#93c5fd}
+.opt.sel{background:#dbeafe;border-color:#2563eb}
+.opt .lt{font-weight:bold;color:#2563eb;min-width:28px}
+.fill{display:inline-block;width:140px;padding:4px 8px;margin:0 4px;font-size:1em;border:none;border-bottom:2px solid #2563eb;background:#eff6ff;text-align:center;outline:none}
+.pool{min-height:58px;border:2px dashed #94a3b8;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;background:#f8fafc}
+.pool .ph,.zone .ph{color:#94a3b8;font-size:.82em;align-self:center}
+.chip{background:#64748b;color:#fff;border-radius:8px;padding:7px 12px;cursor:grab;user-select:none;font-size:.92em}
+.chip.pick{outline:3px solid #f59e0b;background:#475569}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.zone{border:2px solid #cbd5e1;border-radius:12px;padding:8px;min-height:92px;background:#fff;cursor:pointer}
+.zone.over{border-color:#f59e0b;background:#fffbeb}
+.zone .zl{font-weight:bold;color:#1e40af;font-size:.92em;margin-bottom:6px}
+.zone .zc{display:flex;flex-wrap:wrap;gap:6px;min-height:36px}
+.olist{list-style:none;padding:0;margin:0}
+.oitem{display:flex;align-items:center;gap:10px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:grab}
+.oitem.drag{opacity:.4}
+.oitem .on{font-weight:bold;color:#2563eb;min-width:24px}
+.oitem .ot{flex:1}
+.oitem button{padding:4px 10px;background:#e2e8f0}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mbox{background:#fff;border-radius:16px;padding:24px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mbox h3{margin-top:0}
+#scoreCard{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:16px}
+.big{font-size:4em;font-weight:bold;color:#2563eb;text-align:center;line-height:1.1}
+.big small{font-size:.35em;color:#64748b}
+.who{text-align:center;font-size:1.1em;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.cell{border-radius:8px;text-align:center;padding:6px 0;font-weight:bold}
+.cell.o{background:#dcfce7;color:#15803d}
+.cell.x{background:#fee2e2;color:#b91c1c}
+.wrong{border-left:5px solid #dc2626;background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.wrong .lab{font-weight:bold;color:#475569}
+.ya{color:#b91c1c}
+.ca{color:#15803d;font-weight:bold}
+.exp{background:#fefce8;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:.95em}
+.msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-size:.92em}
+.msg.ok{background:#dcfce7;color:#166534}
+.msg.warn{background:#fef9c3;color:#854d0e}
+.msg.bad{background:#fee2e2;color:#991b1b}
+.reset{text-align:center;margin-top:30px}
+.reset a{color:#cbd5e1;font-size:.75em;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="hTitle"></h1>
+    <p id="hRange"></p>
+  </header>
+
+  <!-- 登入 -->
+  <section id="pLogin" class="card hidden">
+    <h2 style="margin-top:0">請輸入你的資料</h2>
+    <label class="f" for="iCls">班級</label>
+    <select class="t" id="iCls"><option value="">請選擇班級</option></select>
+    <div class="err" id="eCls"></div>
+    <label class="f" for="iSeat">座號（2 碼，1 號請打 01）</label>
+    <input class="t" id="iSeat" inputmode="numeric" maxlength="2" autocomplete="off">
+    <div class="err" id="eSeat"></div>
+    <label class="f" for="iName">姓名</label>
+    <input class="t" id="iName" maxlength="20" autocomplete="off">
+    <div class="err" id="eName"></div>
+    <p class="hint">共 10 題，每題 10 分。題目與選項順序隨機；每人只能作答一次，送出後無法重考。</p>
+    <div class="row"><span class="sp"></span><button class="btn" id="bStart" disabled>開始測驗</button></div>
+    <div id="loginMsg"></div>
+  </section>
+
+  <!-- 作答 -->
+  <section id="pQuiz" class="hidden">
+    <div class="card" style="padding:14px 18px">
+      <div class="row"><b id="whoBar"></b><span class="sp"></span><span id="progress" class="hint"></span></div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="card" id="qBox"></div>
+    <div class="row">
+      <button class="btn2" id="bPrev">◀ 上一題</button>
+      <span class="sp"></span>
+      <button class="btn2" id="bNext">下一題 ▶</button>
+      <button class="btnG hidden" id="bSubmit">送出測驗</button>
+    </div>
+  </section>
+
+  <!-- 成績 -->
+  <section id="pResult" class="hidden">
+    <div id="scoreCard"></div>
+    <div id="upMsg"></div>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn" id="bShot">下載成績截圖</button>
+      <button class="btnR hidden" id="bRetry">重新上傳成績</button>
+    </div>
+    <h2>錯誤詳解</h2>
+    <div id="wrongList"></div>
+  </section>
+
+  <div class="reset"><a id="aReset">老師重設</a></div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* ================== 題庫（answer 皆為原始索引） ================== */
+const Q = [
+ {type:'mc', topic:'3-2 網際網路通訊協定',
+  html:'1974 年由羅伯特‧卡恩（Robert Elliot Kahn）和文頓‧瑟夫（Vinton Cerf）提出，目前已成為<b>網際網路主要通訊協定</b>的是下列哪一個？',
+  options:['傳輸控制協定 / 網際網路協定（TCP/IP）','使用者資料包協定（UDP）','網路作業系統（NOS）','ARPAnet 軍事專用協定'],
+  answer:0,
+  exp:'1970 年代美國國防部的 ARPAnet 開創了網際網路；1974 年卡恩與瑟夫提出 TCP/IP（兩人於 2004 年獲得圖靈獎），它是目前網際網路主要的通訊協定。「協定」就是讓電腦可以彼此互相溝通的語言。UDP 只是 TCP/IP 協定集中的一個協定；NOS 是軟體，不是通訊協定。'},
+ {type:'mc', topic:'3-1-1 網路伺服器',
+  html:'小明用 Gmail 寄信給同學，負責「<b>收發郵件</b>」服務的是哪一種伺服器？',
+  options:['郵件伺服器（mail server）','網站伺服器（web server）','資料庫伺服器（database server）','終端設備'],
+  answer:0,
+  exp:'郵件伺服器負責收發郵件。網站伺服器存放可供瀏覽器讀取的網頁資料；資料庫伺服器存放可供使用者存取的資料；終端設備是使用者所使用的電腦、手機等，不是伺服器。'},
+ {type:'multi', topic:'3-1-1 終端設備',
+  html:'下列哪些屬於「<b>終端設備</b>」（使用者所使用的設備）？<span class="hint">（複選，請選出所有正確答案）</span>',
+  options:['個人電腦','筆記型電腦','平板電腦','智慧型手機','路由器','網站伺服器'],
+  answer:[0,1,2,3],
+  exp:'終端設備是指使用者所使用的個人電腦、筆記型電腦、平板電腦及智慧型手機等，連上網路後就能使用伺服器的服務。路由器是連結裝置；網站伺服器是提供服務的伺服器，都不是終端設備。'},
+ {type:'match', topic:'3-1-1 傳輸媒介',
+  html:'請將各種<b>傳輸媒介</b>拖曳（或點選後再點格子）到它最常見的用途。',
+  items:[{id:'a',label:'光纖'},{id:'b',label:'雙絞線'},{id:'c',label:'微波'},{id:'d',label:'紅外線'}],
+  zones:[{id:'z1',label:'架設高速網路'},{id:'z2',label:'區域網路的布線'},{id:'z3',label:'衛星定位（GPS）導航、電視新聞轉播'},{id:'z4',label:'電視遙控器'}],
+  answer:{a:'z1',b:'z2',c:'z3',d:'z4'}, cap:1,
+  exp:'光纖由極細的玻璃纖維製成、以光源傳送訊號，常用於架設高速網路；雙絞線常用於區域網路布線；微波只能直線傳輸，常用於 GPS 導航與電視新聞轉播；紅外線傳輸距離約 1 公尺，如電視遙控器。'},
+ {type:'match', topic:'3-1-1 連結裝置',
+  html:'請將各種<b>連結裝置</b>拖曳（或點選後再點格子）到正確的功能說明。',
+  items:[{id:'a',label:'數據機'},{id:'b',label:'中繼器'},{id:'c',label:'路由器'},{id:'d',label:'閘道器'},{id:'e',label:'IP 分享器'}],
+  zones:[{id:'z1',label:'轉換類比訊號及數位訊號'},{id:'z2',label:'增強訊號，彌補訊號傳輸距離限制'},{id:'z3',label:'具有傳輸資料及路徑選擇的功能'},{id:'z4',label:'連接使用不同通訊協定的網路'},{id:'z5',label:'讓區域網路中的多臺電腦共用同一個 IP 位址上網'}],
+  answer:{a:'z1',b:'z2',c:'z3',d:'z4',e:'z5'}, cap:1,
+  exp:'數據機：轉換類比與數位訊號；中繼器：增強訊號；路由器：傳輸資料與路徑選擇；閘道器：連接使用不同通訊協定的網路；IP 分享器：讓多臺電腦共用同一個 IP 位址上網。'},
+ {type:'match', topic:'3-1 協定／網路硬體名詞',
+  html:'請將下列<b>名詞</b>拖曳（或點選後再點格子）到正確的說明。',
+  items:[{id:'a',label:'協定（protocol）'},{id:'b',label:'NIC'},{id:'c',label:'AP'},{id:'d',label:'伺服器（server）'}],
+  zones:[{id:'z1',label:'讓電腦可以彼此互相溝通的語言'},{id:'z2',label:'網路卡的英文簡稱，是連上網路必備的硬體設備'},{id:'z3',label:'無線基地臺的英文簡稱，以無線方式連接多部電腦設備'},{id:'z4',label:'網路上的核心設備，負責監控網路、驗證使用者身分及提供各項服務'}],
+  answer:{a:'z1',b:'z2',c:'z3',d:'z4'}, cap:1,
+  exp:'讓電腦彼此溝通的語言稱為「協定」。網路卡（Network Interface Card）簡稱 NIC，每張網路卡都有獨一無二的實體位址。無線基地臺（Access Point）簡稱 AP，以無線方式連接多部電腦設備。伺服器（server）是網路上的核心設備，負責監控網路、驗證使用者身分及提供各項服務。'},
+ {type:'mc', topic:'3-1-1 連結裝置',
+  html:'哪一種裝置用來連接區域網路的多部電腦設備，且<b>允許同一時間有 2 對以上的連接埠交換訊息</b>，已逐漸取代集線器？',
+  options:['交換器（switch）','集線器（hub）','中繼器（repeater）','數據機（modem）'],
+  answer:0,
+  exp:'交換器允許同一時間多對連接埠交換訊息，已逐漸取代集線器。集線器用來集中管理網路線，具有連結、重新分配及擴大訊號的功能；中繼器用來增強訊號；數據機轉換類比與數位訊號。'},
+ {type:'mc', topic:'3-1-2 網路軟體',
+  html:'負責網路上的<b>資源分配、安全控制及網路管理</b>的軟體，例如 Windows Server、Linux、Unix，稱為什麼？',
+  options:['網路作業系統（NOS）','網路應用軟體','瀏覽器','搜尋引擎'],
+  answer:0,
+  exp:'網路作業系統（Network Operating System，簡稱 NOS）負責資源分配、安全控制及網路管理。網路應用軟體則是提供使用者使用各項網路服務的軟體，如瀏覽器、電子郵件、搜尋引擎、視訊軟體及 Apps。'},
+ {type:'match', topic:'3-2-1 TCP / IP',
+  html:'請將下列敘述拖曳（或點選後再點格子）到正確的<b>通訊協定</b>。',
+  items:[{id:'a',label:'接收端與傳送端會不斷確認資料是否送達'},{id:'b',label:'適合需要可靠性高的傳輸'},{id:'c',label:'不確認資料是否送達，傳輸速度較快'},{id:'d',label:'資料遺失時不重傳遺失的部分'},{id:'e',label:'先檢查接收端與傳送端的位址，再決定傳送途徑'}],
+  zones:[{id:'tcp',label:'TCP（傳輸控制協定）'},{id:'udp',label:'UDP（使用者資料包協定）'},{id:'ip',label:'IP（網際網路協定）'}],
+  answer:{a:'tcp',b:'tcp',c:'udp',d:'udp',e:'ip'},
+  exp:'TCP 傳送時接收端與傳送端會不斷確認資料是否送達，速度較慢，適合需要可靠性高的傳輸。UDP 不確認資料是否送達，速度較快，遺失也不重傳，適合效能優先的傳輸。IP 會先檢查接收端與傳送端的位址，再決定傳送途徑。'},
+ {type:'order', topic:'3-2-2 無線通訊',
+  html:'請依<b>傳輸距離由遠到近</b>排列下列無線通訊類型（拖曳或用 ▲▼ 調整）。',
+  items:['低軌衛星','行動網路（4G / 5G）','Wi-Fi','藍牙','RFID','NFC'],
+  exp:'傳輸距離約為：低軌衛星 2000 公里 → 行動網路 100 公尺 → Wi-Fi 50 公尺 → 藍牙 30 公尺 → RFID 10 公尺 → NFC 4 公分。NFC 距離最短，常用於手機感應付款。'}
+];
+const PER = 100 / Q.length;
+const TYPE_NAME = {mc:'單選',multi:'複選',fill:'填充',match:'配對',order:'排序'};
+const LET = 'ABCDEFGH';
+
+/* ================== 狀態 ================== */
+let S = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || null; }catch(e){ return null; } }
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function range(n){ return [...Array(n).keys()]; }
+const CN = ['零','一','二','三','四','五','六','七','八','九','十'];
+function cnNum(n){ n=+n; if(n<=10) return CN[n]; if(n<20) return '十'+CN[n-10]; return CN[Math.floor(n/10)]+'十'+(n%10?CN[n%10]:''); }
+function className(cls){ return cnNum(cls[0]) + '年' + cnNum(parseInt(cls.slice(1),10)) + '班'; }
+
+/* ================== 畫面切換 ================== */
+function show(id){ ['pLogin','pQuiz','pResult'].forEach(p => $(p).classList.toggle('hidden', p!==id)); window.scrollTo(0,0); }
+function init(){
+  $('hTitle').textContent = QUIZ_TITLE; $('hRange').textContent = QUIZ_RANGE;
+  if(S && S.submitted){ show('pResult'); renderResult(); if(!S.uploaded) upload(); }
+  else if(S && S.order){ show('pQuiz'); renderQ(); }
+  else { S = null; show('pLogin'); }
+}
+
+/* ================== 登入防呆 ================== */
+const reCls = /^[1-9](0[1-9]|[1-9]\d)$/, reSeat = /^(0[1-9]|[1-4]\d|50)$/, reName = /^[^\d\s!-\/:-@\[-`{-~！-／：-＠［-｀｛-～，。、；？]{2,20}$/;
+function vLogin(){
+  const c=$('iCls'), s=$('iSeat'), n=$('iName');
+  s.value = s.value.replace(/\D/g,'');
+  let ok = true;
+  const ec = !c.value ? '請輸入班級' : (!CLASSES.includes(c.value) ? '請選擇班級' : '');
+  const es = !s.value ? '請輸入座號' : (!reSeat.test(s.value) ? '座號須為 2 碼數字 01～50（1 號請打 01）' : '');
+  const nv = n.value.trim();
+  const en = !nv ? '請輸入姓名' : (!reName.test(nv) ? '姓名須為 2～20 字，不可含數字、空白或符號' : '');
+  $('eCls').textContent = c.dataset.t ? ec : ''; $('eSeat').textContent = s.dataset.t ? es : ''; $('eName').textContent = n.dataset.t ? en : '';
+  ok = !ec && !es && !en; $('bStart').disabled = !ok; return ok;
+}
+CLASSES.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = `${c}（${className(c)}）`; $('iCls').appendChild(o); });
+['iCls','iSeat','iName'].forEach(id => { $(id).addEventListener('change', e => { e.target.dataset.t = 1; vLogin(); }); $(id).addEventListener('input', e => { e.target.dataset.t = 1; vLogin(); }); $(id).addEventListener('blur', e => { e.target.dataset.t = 1; vLogin(); }); });
+
+$('bStart').onclick = () => {
+  if(!vLogin()) return;
+  const cls = $('iCls').value, seat = $('iSeat').value, name = $('iName').value.trim();
+  modal(`<h3>請確認你的資料</h3><p style="font-size:1.15em"><b>${className(cls)}（${cls}） ${seat} 號 ${esc(name)}</b></p><p class="hint">確認後就會開始測驗，送出後無法重考。</p>
+    <div class="row"><span class="sp"></span><button class="btn2" id="mNo">修改</button><button class="btn" id="mYes">確認開始</button></div>`);
+  $('mNo').onclick = closeModal;
+  $('mYes').onclick = () => { closeModal(); checkThenStart(cls, seat, name); };
+};
+
+function checkThenStart(cls, seat, name){
+  if(!GAS_URL || GAS_URL.indexOf('PASTE_')===0){ startQuiz(cls, seat, name); return; }
+  $('loginMsg').innerHTML = '<div class="msg warn">正在確認是否已作答過…</div>';
+  const cb = 'cb' + Date.now(); let done = false;
+  const sc = document.createElement('script');
+  const fin = r => { if(done) return; done = true; delete window[cb]; sc.remove();
+    if(r && r.exists){ $('loginMsg').innerHTML = `<div class="msg bad">${className(cls)} ${seat} 號已經完成本測驗（成績 ${r.score} 分），每人只能作答一次。如有問題請找老師。</div>`; }
+    else { $('loginMsg').innerHTML = ''; startQuiz(cls, seat, name); } };
+  window[cb] = r => fin(r);
+  sc.onerror = () => fin(null);
+  setTimeout(() => fin(null), 6000);
+  sc.src = `${GAS_URL}?action=check&cls=${encodeURIComponent(cls)}&seat=${encodeURIComponent(seat)}&callback=${cb}`;
+  document.body.appendChild(sc);
+}
+
+function startQuiz(cls, seat, name){
+  S = { user:{cls, seat, name, className:className(cls)}, order:shuffle(range(Q.length)), opt:{}, items:{}, ans:{}, cur:0, submitted:false, uploaded:false };
+  Q.forEach((q,i) => {
+    if(q.type==='mc' || q.type==='multi') S.opt[i] = shuffle(range(q.options.length));
+    if(q.type==='match') S.items[i] = shuffle(q.items.map(x=>x.id));
+    if(q.type==='order'){ let o; do{ o = shuffle(range(q.items.length)); }while(o.every((v,k)=>v===k)); S.items[i] = o; }
+  });
+  save(); show('pQuiz'); renderQ();
+}
+
+/* ================== 作答 ================== */
+function isAnswered(qi){
+  const q = Q[qi], a = S.ans[qi];
+  if(a===undefined || a===null) return false;
+  if(q.type==='multi') return a.length>0;
+  if(q.type==='fill') return a.some(v => v && v.trim());
+  if(q.type==='match') return Object.keys(a).length===q.items.length;
+  return true;
+}
+function renderDots(){
+  const n = S.order.filter(isAnswered).length;
+  $('whoBar').textContent = `${S.user.className} ${S.user.seat} 號 ${S.user.name}`;
+  $('progress').textContent = `已作答 ${n} / ${Q.length} 題`;
+  $('dots').innerHTML = S.order.map((qi,k) => `<button class="dot ${isAnswered(qi)?'ans':''} ${k===S.cur?'cur':''}" data-k="${k}">${k+1}</button>`).join('');
+  $('dots').querySelectorAll('.dot').forEach(b => b.onclick = () => { S.cur = +b.dataset.k; save(); renderQ(); });
+}
+function renderQ(){
+  const k = S.cur, qi = S.order[k], q = Q[qi];
+  let h = `<div><span class="qno">第 ${k+1} 題</span><span class="qtype">${TYPE_NAME[q.type]}</span></div>`;
+  if(q.type==='fill'){
+    const a = S.ans[qi] || [];
+    h += `<div class="qtext">${q.html.replace(/\{(\d+)\}/g, (m,n) => `<input class="fill" data-b="${n}" value="${esc(a[n]||'')}" autocomplete="off">`)}</div>`;
+  } else h += `<div class="qtext">${q.html}</div>`;
+
+  if(q.type==='mc' || q.type==='multi'){
+    const a = S.ans[qi];
+    h += S.opt[qi].map((oi,p) => { const sel = q.type==='mc' ? a===oi : (a||[]).includes(oi);
+      return `<button class="opt ${sel?'sel':''}" data-o="${oi}"><span class="lt">${q.type==='multi'?(sel?'☑':'☐'):''}(${LET[p]})</span><span>${q.options[oi]}</span></button>`; }).join('');
+  }
+  if(q.type==='match'){
+    const a = S.ans[qi] || {};
+    const lab = id => q.items.find(x=>x.id===id).label;
+    const inPool = S.items[qi].filter(id => !a[id]);
+    h += `<div class="pool" data-z="">${inPool.length ? inPool.map(id => `<span class="chip" draggable="true" data-i="${id}">${esc(lab(id))}</span>`).join('') : '<span class="ph">全部放好了！點格子裡的項目可放回這裡。</span>'}</div>`;
+    h += `<div class="zones">` + q.zones.map(z => { const ins = S.items[qi].filter(id => a[id]===z.id);
+      return `<div class="zone" data-z="${z.id}"><div class="zl">${z.label}</div><div class="zc">${ins.map(id => `<span class="chip" draggable="true" data-i="${id}">${esc(lab(id))}</span>`).join('') || '<span class="ph">放到這裡</span>'}</div></div>`; }).join('') + `</div>`;
+  }
+  if(q.type==='order'){
+    const o = S.ans[qi] || S.items[qi];
+    h += `<ol class="olist">` + o.map((ii,p) => `<li class="oitem" draggable="true" data-p="${p}"><span class="on">${p+1}.</span><span class="ot">${esc(q.items[ii])}</span><button data-up="${p}" ${p===0?'disabled':''}>▲</button><button data-dn="${p}" ${p===o.length-1?'disabled':''}>▼</button></li>`).join('') + `</ol>`;
+    h += `<p class="hint">上方為傳輸距離最遠，下方為最近。</p>`;
+  }
+  $('qBox').innerHTML = h;
+  bindQ(qi, q);
+  $('bPrev').disabled = k===0;
+  $('bNext').classList.toggle('hidden', k===Q.length-1);
+  $('bSubmit').classList.toggle('hidden', k!==Q.length-1);
+  renderDots();
+}
+function setAns(qi, v, rerender=true){ S.ans[qi] = v; save(); if(rerender) renderQ(); else renderDots(); }
+
+let picked = null;
+function bindQ(qi, q){
+  const box = $('qBox');
+  if(q.type==='mc') box.querySelectorAll('.opt').forEach(b => b.onclick = () => setAns(qi, +b.dataset.o));
+  if(q.type==='multi') box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const o = +b.dataset.o; let a = (S.ans[qi]||[]).slice(); a = a.includes(o) ? a.filter(x=>x!==o) : a.concat(o); setAns(qi, a); });
+  if(q.type==='fill') box.querySelectorAll('.fill').forEach(inp => inp.oninput = () => {
+    const a = (S.ans[qi]||[]).slice(); a[+inp.dataset.b] = inp.value; setAns(qi, a, false); });
+  if(q.type==='match'){
+    const place = (id, zid) => {
+      const a = Object.assign({}, S.ans[qi]||{});
+      if(zid){
+        if(q.cap){ const cnt = Object.keys(a).filter(k => a[k]===zid && k!==id); if(cnt.length>=q.cap){ cnt.forEach(k => delete a[k]); } }
+        a[id] = zid;
+      } else delete a[id];
+      picked = null; setAns(qi, a);
+    };
+    box.querySelectorAll('.chip').forEach(c => {
+      c.onclick = e => { e.stopPropagation(); const id = c.dataset.i;
+        const inZone = c.closest('.zone');
+        if(picked===id){ picked=null; c.classList.remove('pick'); return; }
+        if(inZone && !picked){ place(id, ''); return; }
+        if(inZone && picked){ place(picked, inZone.dataset.z); return; }
+        picked = id; box.querySelectorAll('.chip').forEach(x => x.classList.toggle('pick', x.dataset.i===id)); };
+      c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.i); };
+    });
+    box.querySelectorAll('.zone, .pool').forEach(z => {
+      z.onclick = () => { if(picked) place(picked, z.dataset.z); };
+      z.ondragover = e => { e.preventDefault(); z.classList.add('over'); };
+      z.ondragleave = () => z.classList.remove('over');
+      z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if(id) place(id, z.dataset.z); };
+    });
+  }
+  if(q.type==='order'){
+    const cur = () => (S.ans[qi] || S.items[qi]).slice();
+    const mv = (from, to) => { const o = cur(); const [x] = o.splice(from,1); o.splice(to,0,x); setAns(qi, o); };
+    box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up-1));
+    box.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn+1));
+    let from = null;
+    box.querySelectorAll('.oitem').forEach(li => {
+      li.ondragstart = e => { from = +li.dataset.p; li.classList.add('drag'); e.dataTransfer.setData('text/plain', li.dataset.p); };
+      li.ondragend = () => li.classList.remove('drag');
+      li.ondragover = e => e.preventDefault();
+      li.ondrop = e => { e.preventDefault(); if(from!==null && from!==+li.dataset.p) mv(from, +li.dataset.p); from = null; };
+    });
+  }
+}
+$('bPrev').onclick = () => { if(S.cur>0){ S.cur--; save(); renderQ(); } };
+$('bNext').onclick = () => { if(S.cur<Q.length-1){ S.cur++; save(); renderQ(); } };
+$('bSubmit').onclick = () => {
+  const un = S.order.map((qi,k) => isAnswered(qi) ? null : k+1).filter(x=>x);
+  if(un.length){
+    modal(`<h3>還有題目沒作答</h3><p>第 ${un.join('、')} 題尚未作答（排序題要調整過順序才算作答）。</p>
+      <div class="row"><span class="sp"></span><button class="btn2" id="mBack">回去作答</button><button class="btnR" id="mGo">仍要送出</button></div>`);
+    $('mBack').onclick = () => { closeModal(); S.cur = un[0]-1; save(); renderQ(); };
+    $('mGo').onclick = () => { closeModal(); submit(); };
+  } else {
+    modal(`<h3>確定送出？</h3><p>送出後就不能再修改答案。</p><div class="row"><span class="sp"></span><button class="btn2" id="mBack">再檢查</button><button class="btnG" id="mGo">確定送出</button></div>`);
+    $('mBack').onclick = closeModal; $('mGo').onclick = () => { closeModal(); submit(); };
+  }
+};
+
+/* ================== 評分 ================== */
+const norm = s => String(s||'').replace(/[\uff01-\uff5e]/g, c => String.fromCharCode(c.charCodeAt(0)-0xfee0)).replace(/\s+/g,'').toUpperCase();
+function isRight(qi){
+  const q = Q[qi], a = S.ans[qi];
+  if(q.type==='mc') return a===q.answer;
+  if(q.type==='multi'){ const x = (a||[]).slice().sort().join(','), y = q.answer.slice().sort().join(','); return x===y; }
+  if(q.type==='fill') return q.blanks.every((acc,i) => acc.map(norm).includes(norm((a||[])[i])));
+  if(q.type==='match') return q.items.every(it => (a||{})[it.id]===q.answer[it.id]);
+  if(q.type==='order'){ const o = a || S.items[qi]; return o.every((v,k)=>v===k); }
+}
+function submit(){
+  const marks = Q.map((q,i) => isRight(i) ? 'O' : 'X');
+  const correct = marks.filter(m=>m==='O').length;
+  const d = new Date(), pad = n => String(n).padStart(2,'0');
+  S.result = { score: Math.round(correct*PER), correct, marks, time:`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` };
+  S.submitted = true; save();
+  show('pResult'); renderResult(); upload();
+}
+
+/* ================== 上傳 ================== */
+function upload(){
+  if(!GAS_URL || GAS_URL.indexOf('PASTE_')===0){ $('upMsg').innerHTML = '<div class="msg warn">老師尚未設定成績上傳網址（GAS_URL），成績沒有上傳。請截圖給老師。</div>'; return; }
+  $('upMsg').innerHTML = '<div class="msg warn">成績上傳中…</div>'; $('bRetry').classList.add('hidden');
+  const r = S.result;
+  const payload = { cls:S.user.cls, className:S.user.className, seat:S.user.seat, name:S.user.name, score:r.score, correct:r.correct, total:Q.length,
+    wrong: r.marks.map((m,i)=>m==='X'?i+1:null).filter(x=>x).join(','), marks:r.marks, time:r.time };
+  fetch(GAS_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)})
+    .then(() => { S.uploaded = true; save(); $('upMsg').innerHTML = '<div class="msg ok">✔ 成績已上傳給老師。</div>'; })
+    .catch(() => { $('upMsg').innerHTML = '<div class="msg bad">成績上傳失敗，請確認網路後按「重新上傳成績」。</div>'; $('bRetry').classList.remove('hidden'); });
+}
+$('bRetry').onclick = upload;
+
+/* ================== 成績頁 ================== */
+function ansText(qi, a, correct){
+  const q = Q[qi];
+  if(q.type==='mc'){ if(a===undefined||a===null) return '（未作答）'; const p = S.opt[qi].indexOf(a); return `(${LET[p]}) ${q.options[a]}`; }
+  if(q.type==='multi'){ if(!a||!a.length) return '（未作答）'; return S.opt[qi].filter(o => a.includes(o)).map(o => `(${LET[S.opt[qi].indexOf(o)]}) ${q.options[o]}`).join('、'); }
+  if(q.type==='fill'){ if(correct) return q.blanks.map((b,i)=>`${'①②③④⑤'[i]} ${b[0]}`).join('　'); return q.blanks.map((b,i)=>`${'①②③④⑤'[i]} ${esc((a||[])[i]||'（空白）')}`).join('　'); }
+  if(q.type==='match'){ a = a||{}; return q.items.map(it => { const z = q.zones.find(z=>z.id===a[it.id]); return `${esc(it.label)} → ${z?z.label:'（未放）'}`; }).join('<br>'); }
+  if(q.type==='order'){ const o = a || S.items[qi]; return o.map(i => esc(q.items[i])).join(' → '); }
+}
+function rightText(qi){
+  const q = Q[qi];
+  if(q.type==='mc') return ansText(qi, q.answer);
+  if(q.type==='multi') return ansText(qi, q.answer);
+  if(q.type==='fill') return ansText(qi, null, true);
+  if(q.type==='match') return ansText(qi, q.answer);
+  if(q.type==='order') return ansText(qi, range(q.items.length));
+}
+function plain(html){ const d = document.createElement('div'); d.innerHTML = html.replace(/\{(\d+)\}/g, '＿＿＿'); return d.textContent; }
+function renderResult(){
+  const r = S.result, u = S.user;
+  $('scoreCard').innerHTML = `<div class="who">${QUIZ_TITLE}</div>
+    <div class="who" style="margin-top:6px">${u.className}（${u.cls}） ${u.seat} 號 ${esc(u.name)}</div>
+    <div class="big">${r.score}<small> 分</small></div>
+    <div style="text-align:center">答對 ${r.correct} / ${Q.length} 題</div>
+    <div class="grid">${S.order.map((qi,k) => `<div class="cell ${r.marks[qi]==='O'?'o':'x'}">${k+1} ${r.marks[qi]==='O'?'○':'✕'}</div>`).join('')}</div>
+    <div class="hint" style="text-align:center;margin-top:10px">送出時間：${r.time}</div>`;
+  const wr = S.order.map((qi,k) => ({qi,k})).filter(o => r.marks[o.qi]==='X');
+  $('wrongList').innerHTML = wr.length ? wr.map(({qi,k}) => { const q = Q[qi];
+    return `<div class="wrong"><div><span class="qno">第 ${k+1} 題</span><span class="qtype">${q.topic}</span></div>
+      <div style="margin:8px 0">${plain(q.html)}</div>
+      <div><span class="lab">你的答案：</span><span class="ya">${ansText(qi, S.ans[qi])}</span></div>
+      <div><span class="lab">正確答案：</span><span class="ca">${rightText(qi)}</span></div>
+      <div class="exp">💡 ${q.exp}</div></div>`; }).join('')
+    : '<div class="msg ok" style="font-size:1.1em">🎉 恭喜你全部答對！</div>';
+}
+$('bShot').onclick = () => {
+  if(typeof html2canvas==='undefined'){ alert('截圖工具載入失敗，請直接用鍵盤截圖。'); return; }
+  html2canvas($('scoreCard'), {scale:2, backgroundColor:'#ffffff'}).then(cv => {
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png');
+    a.download = `${S.user.cls}_${S.user.seat}_${S.user.name}_${S.result.score}分.png`; a.click(); });
+};
+
+/* ================== Modal / 老師重設 ================== */
+function modal(h){ $('mbox').innerHTML = h; $('modal').classList.remove('hidden'); }
+function closeModal(){ $('modal').classList.add('hidden'); }
+$('aReset').onclick = () => {
+  modal(`<h3>老師重設</h3><p class="hint">會清除這台電腦上的作答紀錄，讓下一位同學作答。</p><input class="t" id="mPin" type="password" placeholder="請輸入老師密碼"><div class="err" id="mErr"></div>
+    <div class="row"><span class="sp"></span><button class="btn2" id="mNo">取消</button><button class="btnR" id="mYes">重設</button></div>`);
+  $('mNo').onclick = closeModal;
+  $('mYes').onclick = () => { if($('mPin').value===TEACHER_PIN){ localStorage.removeItem(STORE_KEY); location.reload(); } else $('mErr').textContent = '密碼錯誤'; };
+};
+
+init();
+</script>
+</body>
+</html>
